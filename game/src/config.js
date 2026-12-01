@@ -45,7 +45,7 @@ export const BED_LAYOUT = [
 ];
 export const PLOT_GAP = 8;
 /** Market stall occupies the right edge of the field. */
-export const STALL = { x: 1024, y: 148, w: 232, h: 404 };
+export const STALL = { x: 1024, y: 148, w: 232, h: 424 };
 
 export const GARDENER = { width: 34, height: 46, speed: 260 };
 
