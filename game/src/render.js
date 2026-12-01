@@ -368,30 +368,33 @@ export function createRenderer(canvas) {
       const fav = crop.favSeason === state.season;
       const price = crop.price * (fav ? 2 : 1);
       context.fillStyle = crop.colour;
-      context.beginPath(); context.arc(s.x + 26, y + 6, 8, 0, Math.PI * 2); context.fill();
-      text(`${crop.name}  ${crop.days}d · seed ${crop.seedCost}c`, s.x + 42, y + 11, 13, PALETTE.text, 'left', true);
-      text(`${price}c${fav ? ' ★2×' : ''}`, s.x + s.w - 16, y + 11, 13, fav ? '#c96f2e' : PALETTE.text, 'right', true);
-      y += 24;
+      context.beginPath(); context.arc(s.x + 26, y + 8, 8, 0, Math.PI * 2); context.fill();
+      // Two lines per crop so the seed cost and sell price never collide:
+      // name + days on top, seed/sell prices underneath, season bonus as a badge.
+      text(`${crop.name} · ${crop.days}d`, s.x + 42, y + 13, 13, PALETTE.text, 'left', true);
+      if (fav) text(`★2× ${SEASONS[crop.favSeason].name}`, s.x + s.w - 16, y + 13, 12, '#c96f2e', 'right', true);
+      text(`seed ${crop.seedCost}c · sells ${price}c`, s.x + 42, y + 28, 11, PALETTE.muted, 'left');
+      y += 30;
     }
     // Sell button.
     const total = CROP_ORDER.reduce((n, id) => n + state.harvest[id], 0);
-    roundRect(s.x + 16, y + 8, s.w - 32, 36, 10);
+    roundRect(s.x + 16, y + 8, s.w - 32, 34, 10);
     context.fillStyle = total > 0 ? '#4e8f3e' : '#b8a98a';
     context.fill();
-    text(total > 0 ? `SELL ALL  (${total})  — press B` : 'SELL ALL  (basket empty)', s.x + s.w / 2, y + 32, 15, '#fff', 'center', true);
-    y += 54;
+    text(total > 0 ? `SELL ALL  (${total})  — press B` : 'SELL ALL  (basket empty)', s.x + s.w / 2, y + 29, 15, '#fff', 'center', true);
+    y += 50;
     text('Seeds — click to buy (1 = 3c)', s.x + 16, y + 10, 12, PALETTE.muted, 'left', true);
     y += 16;
     for (const id of CROP_ORDER) {
       const crop = CROPS[id];
-      roundRect(s.x + 16, y, s.w - 32, 20, 5);
+      roundRect(s.x + 16, y, s.w - 32, 18, 5);
       context.fillStyle = state.selectedSeed === id ? '#ffe9b8' : '#fff6e0';
       context.fill();
       context.strokeStyle = PALETTE.panelEdge;
       context.lineWidth = 1;
       context.stroke();
-      text(`${crop.name} seeds ×${state.seeds[id]}  — ${crop.seedCost}c each`, s.x + 26, y + 14, 12, PALETTE.text, 'left');
-      y += 22;
+      text(`${crop.name} seeds ×${state.seeds[id]}  — ${crop.seedCost}c each`, s.x + 26, y + 13, 12, PALETTE.text, 'left');
+      y += 20;
     }
     text('Fertilizer 4c · Scarecrow 25c · Sprinkler 40c', s.x + s.w / 2, s.y + s.h - 8, 11, PALETTE.muted, 'center');
   }
